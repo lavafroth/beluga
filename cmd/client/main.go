@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
-	"flag"
 	"fmt"
 	"log"
 	"net"
@@ -16,9 +15,12 @@ import (
 )
 
 func main() {
-	flag.Parse()
+	if len(os.Args) < 2 {
+		return
+	}
 
-	dial := flag.Arg(0)
+	dial := os.Args[1]
+	log.Print(dial)
 	var videoStream string
 
 	entries, err := os.ReadDir("./")
@@ -42,7 +44,7 @@ func main() {
 	}
 
 	if videoStream == "" {
-		log.Fatal("found no playable video file in this directory")
+		log.Print("found no playable video file in this directory, starting mpv standalone")
 	}
 
 	socketName := rand.Text()
@@ -51,6 +53,10 @@ func main() {
 	log.Printf("creating socket at %s", socketPath)
 
 	cmd := exec.Command("mpv", videoStream, fmt.Sprintf("--input-ipc-server=%s", socketPath), "--force-window=immediate", "--pause")
+	if videoStream == "" {
+		cmd = exec.Command("mpv", fmt.Sprintf("--input-ipc-server=%s", socketPath), "--force-window=immediate", "--idle")
+	}
+
 	log.Print(cmd)
 
 	done := make(chan error)
