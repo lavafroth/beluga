@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"flag"
 	"fmt"
@@ -17,8 +16,11 @@ type Broker struct {
 
 var broker Broker
 
+const secretLen = 7
+
 func main() {
 	port := flag.Int("port", 8000, "port to listen on")
+	secret := flag.String("secret", "BELUGAC", "port to listen on")
 	flag.Parse()
 
 	broker.sockets = make(map[net.Conn]struct{})
@@ -39,24 +41,23 @@ func main() {
 		broker.Lock()
 		broker.sockets[conn] = struct{}{}
 		broker.Unlock()
-		go handleConnection(conn)
+		go handleConnection(conn, []byte(*secret)[:secretLen])
 	}
 }
 
-func handleConnection(conn net.Conn) {
+func handleConnection(conn net.Conn, secret []byte) {
 	defer conn.Close()
-	reader := bufio.NewReader(conn)
+	message := make([]byte, 16)
 	readFailCount := 0
 	for readFailCount <= 8 {
-		message, err := reader.ReadBytes('\n')
+		_, err := conn.Read(message)
 		if err != nil {
 			log.Print("failed to read from connection:", err)
 			readFailCount++
-
 			continue
 		}
 
-		if bytes.Contains(message, []byte("HTTP")) {
+		if !bytes.Equal(message[:secretLen], secret) {
 			break
 		}
 
