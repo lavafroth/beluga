@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"flag"
 	"fmt"
 	"log"
@@ -46,17 +47,17 @@ func handleConnection(conn net.Conn) {
 	defer conn.Close()
 	reader := bufio.NewReader(conn)
 	readFailCount := 0
-	for {
-		if readFailCount > 8 {
-			break
-		}
-
+	for readFailCount <= 8 {
 		message, err := reader.ReadBytes('\n')
 		if err != nil {
 			log.Print("failed to read from connection:", err)
 			readFailCount++
 
 			continue
+		}
+
+		if bytes.Contains(message, []byte("HTTP")) {
+			break
 		}
 
 		broker.Lock()
