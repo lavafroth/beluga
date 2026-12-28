@@ -35,7 +35,7 @@
             ];
 
             buildPhase = ''
-              $CC -o ./beluga.so ./beluga.c $(pkg-config --cflags mpv) -shared -fPIC -pthread
+              $CC -o ./beluga.so ./beluga.c $(pkg-config --cflags mpv) -shared -fPIC -pthread $cflags
             '';
 
             # checkPhase = ''
