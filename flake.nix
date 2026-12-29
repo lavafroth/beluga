@@ -18,7 +18,7 @@
         default =
           let
             cflags = "-s -O2 -Wall -Wextra -Wformat=2 -Wshadow -Wconversion";
-            version = "0.1.0";
+            version = "0.2.0";
           in
           pkgs.stdenv.mkDerivation {
             name = "sea-beluga";
@@ -36,16 +36,12 @@
 
             buildPhase = ''
               $CC -o ./beluga.so ./beluga.c $(pkg-config --cflags mpv) -shared -fPIC -pthread $cflags
+              $CC -o ./beluga-server ./server.c -pthread $cflags
             '';
-
-            # checkPhase = ''
-            #   $CC ./tests/tests.c -o testrunner $cflags
-            #   ./testrunner
-            # '';
 
             installPhase = ''
               mkdir -p $out/bin
-              mv beluga.so $out/bin/beluga.so
+              mv beluga.so beluga-server $out/bin/
             '';
           };
       });
