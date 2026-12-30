@@ -8,18 +8,12 @@ Sync video playback on Linux desktops with `mpv`.
 nix build
 ```
 
-Copy `./result/bin/beluga-server` to your server. Run it as
-
-```sh
-./beluga-server 8001 SECRETZ
-```
+Copy `./result/bin/beluga-server` to your broker server.
 
 ## Server
 
-Deploy it on a server which acts as a broker.
-
 ```sh
-
+./beluga-server 8001 SECRETZ
 ```
 
 ## Client
